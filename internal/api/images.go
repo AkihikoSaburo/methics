@@ -185,7 +185,8 @@ var (
 )
 
 // authorizeImage memastikan kunci foto tercatat di MongoDB dan boleh dilihat
-// pengguna: administrator semua foto, dosen hanya foto dari kelasnya.
+// pengguna: administrator semua foto, dosen hanya foto dari kelasnya. Foto
+// profil staf (profiles/) boleh dilihat semua staf.
 func (s *Server) authorizeImage(ctx context.Context, user principal, key string) error {
 	var classID string
 	switch {
@@ -212,6 +213,13 @@ func (s *Server) authorizeImage(ctx context.Context, user principal, key string)
 			return ErrImageNotFound
 		}
 		classID = student.ClassID
+	case strings.HasPrefix(key, "profiles/"):
+		// Foto profil staf boleh dilihat semua staf yang login (mis. daftar
+		// akun di /akses), asalkan masih tercatat sebagai foto akun aktif.
+		if _, err := s.db.UserIDByPhotoKey(ctx, key); err != nil {
+			return ErrImageNotFound
+		}
+		return nil
 	default:
 		return ErrImageNotFound
 	}

@@ -21,7 +21,7 @@ type Web struct {
 // NewWeb mem-parse setiap halaman bersama layout dan partial sekali saat start;
 // perubahan template baru terlihat setelah restart.
 func NewWeb(server *api.Server, viewDir string) (*Web, error) {
-	pages := []string{"dashboard", "mahasiswa", "kelas", "laporan", "logs", "akses"}
+	pages := []string{"dashboard", "mahasiswa", "kelas", "laporan", "logs", "akses", "profil"}
 	views := make(map[string]*template.Template, len(pages))
 	layoutPath := filepath.Join(viewDir, "layouts", "base.html")
 	sidebarPath := filepath.Join(viewDir, "partials", "sidebar.html")
@@ -77,6 +77,11 @@ func (web *Web) Access(w http.ResponseWriter, r *http.Request) {
 	web.render(w, r, "akses")
 }
 
+// Profile: GET /profil — profil akun sendiri (semua staf).
+func (web *Web) Profile(w http.ResponseWriter, r *http.Request) {
+	web.render(w, r, "profil")
+}
+
 func (web *Web) Eggs(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	if err := web.templates["eggs"].ExecuteTemplate(w, "eggs", nil); err != nil {
@@ -96,6 +101,7 @@ func (web *Web) render(w http.ResponseWriter, r *http.Request, pageName string) 
 	}
 	roleClasses := strings.Join(user.ClassIDs, ",")
 	data := model.NewPage(pageName, user.Role, user.DisplayName, roleClasses, csrf.Token(r))
+	data.PhotoURL = api.ImageURL(user.PhotoKey)
 	if pageName == "mahasiswa" || pageName == "logs" {
 		classes, err := web.server.ClassOptions(r.Context(), user.Role, user.ClassIDs)
 		if err != nil {

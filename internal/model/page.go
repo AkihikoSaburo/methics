@@ -1,6 +1,10 @@
 package model
 
-import "time"
+import (
+	"strings"
+	"time"
+	"unicode"
+)
 
 type Page struct {
 	Title       string
@@ -17,6 +21,9 @@ type Page struct {
 	LoginError  string
 	NextURL     string
 	Today       string
+	// PhotoURL adalah foto profil staf yang login (kosong = tampilkan inisial).
+	PhotoURL string
+	Initials string
 }
 
 type ClassOption struct {
@@ -35,6 +42,7 @@ func NewPage(page, role string, userName, roleClasses, csrfToken string) Page {
 		"laporan":   "Laporan absensi",
 		"logs":      "Log pemindaian",
 		"akses":     "Akses & pengguna",
+		"profil":    "Profil saya",
 	}
 	roleNames := map[string]string{
 		"administrator": "Administrator",
@@ -57,9 +65,28 @@ func NewPage(page, role string, userName, roleClasses, csrfToken string) Page {
 		Role:        role,
 		RoleName:    roleNames[role],
 		UserName:    userName,
+		Initials:    Initials(userName),
 		TeacherName: "Dr. Rina Wibowo",
 		RoleClasses: roleClasses,
 		CSRFToken:   csrfToken,
 		Today:       weekdays[now.Weekday()] + ", " + now.Format("02") + " " + months[now.Month()-1] + " " + now.Format("2006"),
 	}
+}
+
+// Initials mengambil huruf pertama dari dua kata pertama nama (avatar tanpa foto).
+func Initials(name string) string {
+	result := make([]rune, 0, 2)
+	for _, field := range strings.Fields(name) {
+		for _, r := range field {
+			result = append(result, unicode.ToUpper(r))
+			break
+		}
+		if len(result) == 2 {
+			break
+		}
+	}
+	if len(result) == 0 {
+		return "?"
+	}
+	return string(result)
 }

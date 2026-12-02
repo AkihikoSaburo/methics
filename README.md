@@ -120,7 +120,8 @@ reverse proxy dan infrastruktur deployment.
 | `/kelas` | kehadiran dan enrollment per kelas; tambah/hapus kelas | staf (pengelolaan kelas: administrator dan dosen) |
 | `/laporan` | rekap status scan hari ini, kehadiran per kelas, 50 scan terbaru, cetak | staf |
 | `/logs` | log pemindaian seluruh waktu (200 terbaru) dengan filter status, kelas, pencarian, dan tautan foto capture | staf |
-| `/akses` | buat & hapus akun dosen, daftar akun staf, matriks role | administrator |
+| `/akses` | buat & hapus akun dosen, daftar akun staf (dengan foto profil), matriks role | administrator |
+| `/profil` | profil akun sendiri: nama tampilan, NIDN, email, nomor HP, foto profil (unggah/ganti/hapus ke S3), ganti password | staf (hanya akun sendiri) |
 | `/login` | login staf | publik |
 | `/absen?d=&w=&c=` | absen QR mahasiswa: isi NIM + swafoto (dibuka dari QR di layar kelas) | publik, kode QR wajib valid |
 | `/eggs` | halaman putih; ketuk gambar telur untuk memutar musik | publik |
@@ -289,6 +290,31 @@ kamera di secure context.
 - Sketch lama `devices/tes_esp32_qrCode` menulis password Wi-Fi dan sebuah
   token langsung di kode dan sudah masuk riwayat Git; ganti password Wi-Fi
   tersebut dan rotasi `DEVICE_TOKEN` bila nilainya sama.
+
+## Profil staf
+
+Halaman `/profil` (menu **Profil saya** dan kartu akun di bagian bawah
+sidebar) dipakai dosen — dan administrator — untuk mengelola akunnya sendiri.
+User ID selalu diambil dari sesi, jadi tidak ada cara mengubah profil akun lain
+dari halaman ini. Username, role, dan kelas yang diampu tetap diatur
+administrator di `/akses`.
+
+| Bagian | Isi | Catatan |
+| --- | --- | --- |
+| Foto profil | unggah, ganti, hapus | Browser memotong foto ke persegi 512×512 JPEG (metadata EXIF/GPS ikut terbuang) lalu mengirim `POST /partials/profil/photo`. Server hanya menerima JPEG/PNG utuh ≤ 2 MB dan ≤ 4096 px per sisi. |
+| Data diri | nama tampilan (wajib), NIDN, email, nomor HP | Kode: `api.NormalizeProfile`. Field opsional yang dikosongkan dihapus dari dokumen. |
+| Ganti password | password lama, baru, ulangi | Minimal 12 karakter, tidak boleh sama dengan password lama. Sesi lain yang sedang aktif tidak diakhiri otomatis. |
+
+Foto disimpan di S3 (Garage) dengan kunci `profiles/{user_id}/…` dan dicatat di
+`users.photo_key`. Berbeda dengan foto scan/enrollment, unggah foto profil
+**wajib** berhasil: bila S3 tidak dikonfigurasi tombol unggah disembunyikan,
+dan bila S3 tidak dapat dihubungi pengguna mendapat pesan galat. Urutannya:
+objek baru diunggah → `photo_key` diganti → objek lama dihapus. Hapus foto
+melepas `photo_key` lalu menghapus objeknya. Menghapus akun dosen di `/akses`
+juga menghapus foto profilnya. Foto dilayani lewat `GET /api/v1/images/{key}`
+dan boleh dilihat semua staf yang login selama masih tercatat di akun aktif.
+Avatar sidebar dan daftar akun di `/akses` menampilkan foto ini, atau inisial
+nama bila belum ada foto.
 
 ## Face service
 
@@ -583,7 +609,9 @@ sedangkan kontrak Go-nya dijelaskan di [integrasi Face Recognition Service](#int
 | API staf | `GET /api/v1/dashboard`, `/classes`, `/reports` | session staf | JSON |
 | API staf | `POST /api/v1/students`, `/students/{nim}/face-template` | session administrator + CSRF | JSON |
 | API staf | `DELETE /api/v1/students/{nim}`, `GET\|POST /api/v1/staff`, `DELETE /api/v1/staff/{id}` | session administrator + CSRF | JSON |
-| API staf | `GET /api/v1/images/{key...}` | session staf (dosen: hanya kelasnya) | gambar |
+| API staf | `GET /api/v1/images/{key...}` | session staf (dosen: hanya kelasnya; foto profil `profiles/`: semua staf) | gambar |
+| Halaman | `GET /profil` | session staf | HTML |
+| Fragment | `GET\|POST /partials/profil`, `POST /partials/profil/password`, `POST\|DELETE /partials/profil/photo` | session staf + CSRF (hanya akun sendiri) | HTML |
 | Perangkat | `POST /api/v1/scans` | bearer `DEVICE_TOKEN` + HMAC + timestamp | JSON |
 | Perangkat | `GET\|POST /api/v1/devices/ping` | bearer `DEVICE_TOKEN` | JSON |
 | Absen QR | `GET /absen?d=&w=&c=` | kode QR (HMAC `DEVICE_TOKEN`, ±2 menit) | HTML |
@@ -2073,6 +2101,11 @@ satu kelas. Bila kelak dipakai, pastikan kedua sumber tetap sinkron.
 | `active` | bool | `false` → login & session ditolak |
 | `class_ids` | array string | kelas yang ditugaskan (untuk dosen); diisi dari centang kelas di form `/akses` |
 | `created_at` | date | UTC |
+| `nidn` | string, opsional | 10 digit; diisi pemilik akun di `/profil` |
+| `email` | string, opsional | huruf kecil, divalidasi `net/mail` |
+| `phone` | string, opsional | 8–15 digit, boleh diawali `+` (spasi/tanda hubung dibuang) |
+| `photo_key` | string, opsional | kunci foto profil di S3 (`profiles/…`); index sparse untuk otorisasi foto |
+| `updated_at` | date, opsional | UTC; perubahan profil/foto/password terakhir |
 
 Penugasan kelas dosen disimpan langsung di `users.class_ids` (pengganti tabel
 `user_classes` di versi SQLite). Middleware membacanya ulang di **setiap
@@ -2972,6 +3005,7 @@ Alur:
 | Scan `Hadir` | `scans/{yyyy}/{mm}/{dd}/{waktu}-{device}-{acak}.jpg` | `scan_events.image_key` | `IMAGE_RETENTION_DAYS` (30) |
 | Scan `Perlu ditinjau` / `Ditolak` | sama | sama | `IMAGE_REVIEW_RETENTION_DAYS` (90) |
 | Request gagal validasi / face service error | — | — | tidak disimpan |
+| Foto profil staf diunggah di `/profil` | `profiles/{user_id}/{waktu}-{acak}.jpg` | `users.photo_key` | sampai diganti/dihapus pemilik, atau akun dosen dihapus |
 
 - Unggah diberi batas 3 detik. Bila Garage mati, absensi dan enrollment
   tetap berjalan tanpa foto; kesalahannya dicatat di log.

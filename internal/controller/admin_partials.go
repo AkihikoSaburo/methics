@@ -61,6 +61,7 @@ type staffRow struct {
 	Classes     string
 	Active      bool
 	IsSelf      bool
+	PhotoURL    string
 }
 
 type classOption struct {
@@ -97,6 +98,7 @@ func (p *Partials) staffData(ctx context.Context, principal security.Principal, 
 		data.Rows = append(data.Rows, staffRow{
 			ID: a.ID, Username: a.Username, DisplayName: a.DisplayName, Role: a.Role,
 			Classes: classes, Active: a.Active, IsSelf: a.ID == principal.UserID,
+			PhotoURL: api.ImageURL(a.PhotoKey),
 		})
 	}
 	classRows, err := p.server.ClassRows(ctx, "administrator", nil)

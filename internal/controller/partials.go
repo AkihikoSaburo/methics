@@ -61,6 +61,11 @@ func (p *Partials) Handler() http.Handler {
 	mux.HandleFunc("POST /partials/akses/lecturers", p.createLecturer)
 	mux.HandleFunc("DELETE /partials/akses/staff/{id}", p.deleteStaff)
 	mux.HandleFunc("GET /partials/logs", p.logs)
+	mux.HandleFunc("GET /partials/profil", p.profile)
+	mux.HandleFunc("POST /partials/profil", p.updateProfile)
+	mux.HandleFunc("POST /partials/profil/password", p.changePassword)
+	mux.HandleFunc("POST /partials/profil/photo", p.uploadPhoto)
+	mux.HandleFunc("DELETE /partials/profil/photo", p.deletePhoto)
 	return mux
 }
 

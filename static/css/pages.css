@@ -637,3 +637,31 @@ h1 {
     font-size: 12px;
     opacity: .85;
 }
+
+/* ---- Profil saya (views/pages/profil.html) ---- */
+.profile-region { display: grid; gap: 16px; padding-bottom: 28px; }
+.profile-hero { padding: 18px; }
+.profile-hero-body { display: flex; align-items: flex-start; gap: 20px; }
+.profile-avatar { width: 112px; height: 112px; font: 600 34px/1 "Space Grotesk", sans-serif; }
+.profile-hero-copy { display: grid; min-width: 0; flex: 1; gap: 8px; }
+.profile-hero-copy h2 { margin: 0; font: 600 22px/1.25 "Space Grotesk", sans-serif; overflow-wrap: anywhere; }
+.profile-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 0; color: var(--muted); font-size: 12px; }
+.profile-classes { display: flex; align-items: center; gap: 7px; margin: 0; color: #4f5a55; font-size: 12px; }
+.profile-classes svg, .profile-classes i { width: 15px; height: 15px; flex: none; }
+.profile-photo-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+.profile-photo-actions .button:disabled { opacity: .6; cursor: progress; }
+.profile-photo-actions svg { width: 15px; height: 15px; flex: none; }
+.profile-hint { margin: 0; color: var(--muted); font-size: 11px; line-height: 1.55; }
+.profile-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
+.profile-form { display: grid; gap: 12px; padding: 16px 18px 18px; }
+.profile-form .inline-alert { margin: 0; }
+.profile-form .button { justify-self: start; }
+.profile-form .button svg { width: 15px; height: 15px; flex: none; }
+.profile-readonly { display: grid; gap: 4px; border: 1px dashed var(--line); padding: 9px 11px; color: var(--muted); font-size: 11px; }
+.profile-readonly strong { color: var(--ink); font-weight: 600; }
+@media (max-width: 860px) { .profile-grid { grid-template-columns: 1fr; } }
+@media (max-width: 520px) {
+    .profile-hero-body { flex-direction: column; align-items: center; text-align: center; }
+    .profile-meta, .profile-classes, .profile-photo-actions { justify-content: center; }
+    .profile-form .button { justify-self: stretch; }
+}

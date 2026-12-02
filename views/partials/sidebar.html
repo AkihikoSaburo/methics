@@ -27,11 +27,16 @@
     <nav class="nav-list">
       {{if eq .Role "administrator"}}<a class="nav-link" href="/akses"><i data-lucide="settings-2"></i>Konfigurasi
         akses</a>{{end}}
+      <a class="nav-link {{if eq .Active "profil"}}active{{end}}" href="/profil" hx-boost="true" hx-target="#main-content"
+        hx-select="#main-content" hx-swap="outerHTML"><i data-lucide="user-round-cog"></i>Profil saya</a>
       <a class="nav-link" href="/#help"><i data-lucide="circle-help"></i>Pusat bantuan</a>
     </nav>
     <div class="profile">
-      <span class="avatar">{{if eq .Role "dosen"}}RW{{else}}AY{{end}}</span>
-      <span class="profile-copy"><strong>{{.UserName}}</strong><small>{{.RoleName}}</small></span>
+      <a class="profile-link" href="/profil" hx-boost="true" hx-target="#main-content" hx-select="#main-content"
+        hx-swap="outerHTML" aria-label="Buka profil saya">
+        <span class="avatar" data-profile-avatar>{{if .PhotoURL}}<img src="{{.PhotoURL}}" alt="">{{else}}{{.Initials}}{{end}}</span>
+        <span class="profile-copy"><strong data-profile-name>{{.UserName}}</strong><small>{{.RoleName}}</small></span>
+      </a>
       <form method="post" action="/logout"><input type="hidden" name="csrf_token" value="{{.CSRFToken}}"><button
           class="icon-button" type="submit" aria-label="Keluar"><i data-lucide="log-out"></i></button></form>
     </div>

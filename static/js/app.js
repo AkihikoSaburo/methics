@@ -2,6 +2,7 @@
 // Seluruh halaman sudah dirender server + htmx, jadi tidak ada lagi modul
 // per-halaman di sini; file ini hanya menyiapkan htmx dan perilaku global.
 import { refreshIcons, toast } from './lib/ui.js';
+import './profile.js';
 
 refreshIcons();
 

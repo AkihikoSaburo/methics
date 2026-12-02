@@ -81,6 +81,15 @@ func (db *Database) migrate(ctx context.Context) error {
 		return fmt.Errorf("index users.username: %w", err)
 	}
 
+	// Index untuk users: photo_key (otorisasi foto profil di /api/v1/images)
+	_, err = db.Collection("users").Indexes().CreateOne(ctx, mongo.IndexModel{
+		Keys:    bson.D{{Key: "photo_key", Value: 1}},
+		Options: options.Index().SetSparse(true),
+	})
+	if err != nil {
+		return fmt.Errorf("index users.photo_key: %w", err)
+	}
+
 	// Index untuk students: nim unique
 	_, err = db.Collection("students").Indexes().CreateOne(ctx, mongo.IndexModel{
 		Keys:    bson.D{{Key: "nim", Value: 1}},

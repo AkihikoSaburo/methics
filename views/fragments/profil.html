@@ -1,0 +1,87 @@
+{{define "profil_fragment"}}
+<div id="profileState" hidden data-name="{{.Profile.DisplayName}}" data-initials="{{initials .Profile.DisplayName}}"
+  data-photo-url="{{.Profile.PhotoURL}}"></div>
+
+<section class="panel profile-hero" aria-labelledby="profileName">
+  {{if .Photo.Notice}}<div class="inline-alert success" role="status">{{.Photo.Notice}}</div>{{end}}
+  {{if .Photo.Error}}<div class="inline-alert error" role="alert">{{.Photo.Error}}</div>{{end}}
+  <div class="profile-hero-body">
+    <span class="avatar profile-avatar">{{if .Profile.PhotoURL}}<img src="{{.Profile.PhotoURL}}"
+        alt="Foto profil {{.Profile.DisplayName}}">{{else}}{{initials .Profile.DisplayName}}{{end}}</span>
+    <div class="profile-hero-copy">
+      <h2 id="profileName">{{.Profile.DisplayName}}</h2>
+      <p class="profile-meta">
+        {{if eq .Profile.Role "administrator"}}<span class="role-label">Administrator</span>{{else}}<span
+          class="role-label blue">Dosen</span>{{end}}
+        <span>@{{.Profile.Username}}</span>
+        {{if .Profile.NIDN}}<span>NIDN {{.Profile.NIDN}}</span>{{end}}
+      </p>
+      <p class="profile-classes"><i data-lucide="book-open-check"></i>{{.Classes}}</p>
+      {{if .Profile.StorageEnabled}}
+      <div class="profile-photo-actions">
+        <input type="file" id="profilePhotoInput" class="visually-hidden" accept="image/jpeg,image/png,image/webp,image/*"
+          data-upload-url="/partials/profil/photo" tabindex="-1" aria-hidden="true">
+        <button class="button" type="button" data-profile-photo-pick><i data-lucide="upload"></i><span>{{if
+            .Profile.PhotoURL}}Ganti foto{{else}}Unggah foto{{end}}</span></button>
+        {{if .Profile.PhotoURL}}
+        <button class="button danger" type="button" hx-delete="/partials/profil/photo" hx-target="#profileRegion"
+          hx-swap="innerHTML" hx-confirm="Hapus foto profil? Foto juga dihapus dari penyimpanan S3.">
+          <i data-lucide="trash-2"></i>Hapus foto</button>
+        {{end}}
+      </div>
+      <p class="profile-hint">JPG, PNG, atau WebP. Foto dipotong persegi dan diperkecil ke 512×512 di browser sebelum
+        diunggah (maks. 2 MB); metadata seperti lokasi ikut terbuang.</p>
+      {{else}}
+      <p class="profile-hint">Unggah foto belum tersedia: penyimpanan foto (S3) belum dikonfigurasi di server.</p>
+      {{end}}
+    </div>
+  </div>
+</section>
+
+<div class="profile-grid">
+  <section class="panel profile-section" aria-labelledby="profileFormTitle">
+    <div class="panel-header"><div>
+        <h2 class="panel-title" id="profileFormTitle">Data diri</h2>
+        <p class="panel-caption">Ditampilkan di dashboard dan daftar akun staf.</p>
+      </div></div>
+    <form class="profile-form" hx-post="/partials/profil" hx-target="#profileRegion" hx-swap="innerHTML">
+      {{if .Details.Notice}}<div class="inline-alert success" role="status">{{.Details.Notice}}</div>{{end}}
+      {{if .Details.Error}}<div class="inline-alert error" role="alert">{{.Details.Error}}</div>{{end}}
+      <label class="field">Nama tampilan<input name="displayName" required maxlength="120"
+          value="{{.Form.DisplayName}}" autocomplete="name"></label>
+      <label class="field">NIDN<input name="nidn" inputmode="numeric" pattern="[0-9]{10}" maxlength="10"
+          value="{{.Form.NIDN}}" placeholder="10 digit (opsional)"></label>
+      <label class="field">Email<input name="email" type="email" maxlength="254" value="{{.Form.Email}}"
+          placeholder="nama@ith.ac.id (opsional)" autocomplete="email"></label>
+      <label class="field">Nomor HP<input name="phone" type="tel" maxlength="20" value="{{.Form.Phone}}"
+          placeholder="08xxxxxxxxxx (opsional)" autocomplete="tel"></label>
+      <div class="profile-readonly">
+        <span>Username <strong>{{.Profile.Username}}</strong></span>
+        <span>Kelas diampu <strong>{{.Classes}}</strong></span>
+      </div>
+      <p class="profile-hint">Username, role, dan kelas yang diampu diatur administrator.</p>
+      <button class="button primary" type="submit"><i data-lucide="save"></i>Simpan profil</button>
+    </form>
+  </section>
+
+  <section class="panel profile-section" aria-labelledby="passwordFormTitle">
+    <div class="panel-header"><div>
+        <h2 class="panel-title" id="passwordFormTitle">Ganti password</h2>
+        <p class="panel-caption">Minimal {{.MinPassword}} karakter.</p>
+      </div></div>
+    <form class="profile-form" hx-post="/partials/profil/password" hx-target="#profileRegion" hx-swap="innerHTML"
+      autocomplete="off">
+      {{if .Password.Notice}}<div class="inline-alert success" role="status">{{.Password.Notice}}</div>{{end}}
+      {{if .Password.Error}}<div class="inline-alert error" role="alert">{{.Password.Error}}</div>{{end}}
+      <input type="text" name="username" value="{{.Profile.Username}}" autocomplete="username" hidden>
+      <label class="field">Password lama<input name="currentPassword" type="password" required
+          autocomplete="current-password"></label>
+      <label class="field">Password baru<input name="newPassword" type="password" required
+          minlength="{{.MinPassword}}" autocomplete="new-password"></label>
+      <label class="field">Ulangi password baru<input name="confirmPassword" type="password" required
+          minlength="{{.MinPassword}}" autocomplete="new-password"></label>
+      <button class="button primary" type="submit"><i data-lucide="key-round"></i>Ganti password</button>
+    </form>
+  </section>
+</div>
+{{end}}

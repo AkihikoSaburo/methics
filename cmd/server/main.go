@@ -91,6 +91,7 @@ func main() {
 	protected.Handle("GET /kelas", security.RequireSession(sessions, database, false)(http.HandlerFunc(web.Classes)))
 	protected.Handle("GET /laporan", security.RequireSession(sessions, database, false)(http.HandlerFunc(web.Reports)))
 	protected.Handle("GET /logs", security.RequireSession(sessions, database, false)(http.HandlerFunc(web.Logs)))
+	protected.Handle("GET /profil", security.RequireSession(sessions, database, false)(http.HandlerFunc(web.Profile)))
 	protected.Handle("GET /akses", security.RequireSession(sessions, database, false)(security.RequireRole("administrator")(http.HandlerFunc(web.Access))))
 	// Absen QR mahasiswa: publik (tanpa sesi), tetap di belakang CSRF.
 	// Batas per IP longgar karena satu kelas sering berbagi IP NAT kampus;

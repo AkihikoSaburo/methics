@@ -26,6 +26,7 @@ type Principal struct {
 	DisplayName string
 	Role        string
 	ClassIDs    []string
+	PhotoKey    string
 }
 
 type loginWindow struct {
@@ -79,7 +80,7 @@ func RequireSession(manager *scs.SessionManager, database *store.Database, apiRe
 			}
 			principal := Principal{
 				UserID: user.ID, Username: user.Username, DisplayName: user.DisplayName,
-				Role: user.Role, ClassIDs: user.ClassIDs,
+				Role: user.Role, ClassIDs: user.ClassIDs, PhotoKey: user.PhotoKey,
 			}
 			next.ServeHTTP(w, WithPrincipal(r, principal))
 		})

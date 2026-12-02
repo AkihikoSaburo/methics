@@ -162,6 +162,7 @@ func (s *Server) DeleteLecturer(ctx context.Context, id string) error {
 	if role != "dosen" {
 		return ErrNotLecturer
 	}
+	profile, _ := s.db.UserProfile(ctx, id) // untuk membersihkan foto profil
 	deleted, err := s.db.DeleteUser(ctx, id)
 	if err != nil {
 		return err
@@ -169,6 +170,7 @@ func (s *Server) DeleteLecturer(ctx context.Context, id string) error {
 	if !deleted {
 		return ErrUserNotFound
 	}
+	s.deleteImage(ctx, profile.PhotoKey)
 	return nil
 }
 

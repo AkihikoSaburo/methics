@@ -38,7 +38,7 @@
         {{range .Rows}}
         <tr>
           <td>
-            <div class="employee"><span class="avatar">{{initials .DisplayName}}</span><span><span
+            <div class="employee"><span class="avatar">{{if .PhotoURL}}<img src="{{.PhotoURL}}" alt="" loading="lazy">{{else}}{{initials .DisplayName}}{{end}}</span><span><span
                   class="employee-name">{{.DisplayName}}{{if .IsSelf}} (Anda){{end}}</span>{{if not .Active}}<span
                   class="employee-mail">Nonaktif</span>{{end}}</span></div>
           </td>
